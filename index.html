@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planificateur de Repas + Suivi Calories</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* SUIVI CALORIES */
+        .calories-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .calorie-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .calorie-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .calorie-progress {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .calorie-progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            transition: width 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .calorie-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .calorie-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .meal-entry {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .meal-entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .meal-time {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .meal-calories {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .meal-items {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .add-food-form {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+        }
+
+        .history-day {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .history-date {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .macro-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .macro-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .macro-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .macro-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        /* RECETTES */
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .recipe-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            cursor: grab;
+            transition: transform 0.3s;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recipe-card:active {
+            cursor: grabbing;
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .recipe-content {
+            padding: 15px;
+        }
+
+        .recipe-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .recipe-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .recipe-calories {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        /* PLANNING */
+        .planning-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .planning-day {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 400px;
+        }
+
+        .day-header {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .meal-slot {
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            min-height: 80px;
+            transition: all 0.3s;
+        }
+
+        .meal-slot.drag-over {
+            background: #e3f2fd;
+            border-color: #667eea;
+        }
+
+        .meal-slot-title {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .planned-meal {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .delete-btn {
+            background: #f5576c;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 1200px) {
+            .planning-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .planning-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calories-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ Planificateur de Repas + Calories</h1>
+            <p>Planifiez vos repas et suivez vos calories quotidiennes</p>
+            
+            <div class="navigation">
+                <button class="nav-btn active" onclick="changerVue('calories')">📊 Suivi Calories</button>
+                <button class="nav-btn" onclick="changerVue('recettes')">🍳 Recettes</button>
+                <button class="nav-btn" onclick="changerVue('planning')">📅 Planning Semaine</button>
+                <button class="nav-btn" onclick="changerVue('historique')">📈 Historique</button>
+            </div>
+        </div>
+
+        <!-- VUE CALORIES -->
+        <div id="view-calories" class="view active">
+            <div class="calories-dashboard">
+                <div class="calorie-card">
+                    <h3>🎯 Aujourd'hui</h3>
+                    <div class="calorie-number" id="calories-today">0</div>
+                    <div class="calorie-label">calories consommées</div>
+                    <div class="calorie-progress">
+                        <div class="calorie-progress-bar" id="progress-bar" style="width: 0%">0%</div>
+                    </div>
+                    <div class="calorie-label">Objectif: <span id="calorie-goal">2000</span> cal</div>
+                </div>
+
+                <div class="calorie-card">
+                    <h3>⚙️ Configuration</h3>
+                    <div class="form-group">
+                        <label>Objectif calorique quotidien:</label>
+                        <input type="number" id="daily-goal" value="2000" onchange="sauvegarderObjectif()">
+                    </div>
+                    <button class="btn" onclick="resetJournee()">🔄 Réinitialiser journée</button>
+                </div>
+
+                <div class="calorie-card">
+                    <h3>📊 Macros</h3>
+                    <div class="macro-stats">
+                        <div class="macro-item">
+                            <div class="macro-value" id="proteines-today">0g</div>
+                            <div class="macro-label">Protéines</div>
+                        </div>
+                        <div class="macro-item">
+                            <div class="macro-value" id="glucides-today">0g</div>
+                            <div class="macro-label">Glucides</div>
+                        </div>
+                        <div class="macro-item">
+                            <div class="macro-value" id="lipides-today">0g</div>
+                            <div class="macro-label">Lipides</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="add-food-form">
+                <h3>➕ Ajouter un aliment</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label>Moment:</label>
+                        <select id="moment-repas">
+                            <option value="Petit-déjeuner">Petit-déjeuner</option>
+                            <option value="Déjeuner">Déjeuner</option>
+                            <option value="Dîner">Dîner</option>
+                            <option value="Collation">Collation</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Aliment:</label>
+                        <input type="text" id="nom-aliment" placeholder="Ex: Pomme">
+                    </div>
+                    <div class="form-group">
+                        <label>Calories:</label>
+                        <input type="number" id="calories-aliment" placeholder="Ex: 95">
+                    </div>
+                    <div class="form-group">
+                        <label>Protéines (g):</label>
+                        <input type="number" id="proteines-aliment" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Glucides (g):</label>
+                        <input type="number" id="glucides-aliment" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Lipides (g):</label>
+                        <input type="number" id="lipides-aliment" placeholder="0">
+                    </div>
+                </div>
+                <button class="btn" onclick="ajouterAliment()">✅ Ajouter</button>
+            </div>
+
+            <div id="meals-today" class="calorie-card">
+                <h3>🍽️ Repas d'aujourd'hui</h3>
+                <div id="meals-list"></div>
+            </div>
+        </div>
+
+        <!-- VUE RECETTES -->
+        <div id="view-recettes" class="view">
+            <div class="calorie-card">
+                <h3>🔍 Rechercher des recettes</h3>
+                <input type="text" id="search-recipes" placeholder="Rechercher une recette..." 
+                       onkeyup="rechercherRecettes()" style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 8px;">
+            </div>
+            <div class="recipes-grid" id="recipes-container"></div>
+        </div>
+
+        <!-- VUE PLANNING -->
+        <div id="view-planning" class="view">
+            <div class="calorie-card">
+                <h3>📅 Planning de la semaine</h3>
+                <p style="color: #666; margin-top: 10px;">Glissez-déposez les recettes sur les jours de la semaine</p>
+                <button class="btn btn-danger" onclick="viderPlanning()" style="margin-top: 15px;">🗑️ Vider le planning</button>
+            </div>
+            <div class="planning-grid" id="planning-container"></div>
+        </div>
+
+        <!-- VUE HISTORIQUE -->
+        <div id="view-historique" class="view">
+            <div class="calorie-card">
+                <h3>📈 Historique des 7 derniers jours</h3>
+            </div>
+            <div id="history-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DONNÉES
+        const RECETTES_DB = [
+            {
+                id: 1,
+                nom: "Poulet rôti aux herbes",
+                calories: 450,
+                proteines: 45,
+                glucides: 5,
+                lipides: 28,
+                image: "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400"
+            },
+            {
+                id: 2,
+                nom: "Saumon grillé",
+                calories: 380,
+                proteines: 40,
+                glucides: 0,
+                lipides: 24,
+                image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400"
+            },
+            {
+                id: 3,
+                nom: "Salade César",
+                calories: 320,
+                proteines: 25,
+                glucides: 15,
+                lipides: 18,
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400"
+            },
+            {
+                id: 4,
+                nom: "Pâtes carbonara",
+                calories: 550,
+                proteines: 20,
+                glucides: 65,
+                lipides: 22,
+                image: "https://images.unsplash.com/photo-1612874742237-6526221588e3?w=400"
+            },
+            {
+                id: 5,
+                nom: "Steak frites",
+                calories: 680,
+                proteines: 42,
+                glucides: 58,
+                lipides: 32,
+                image: "https://images.unsplash.com/photo-1432139555190-58524dae6a55?w=400"
+            },
+            {
+                id: 6,
+                nom: "Soupe de légumes",
+                calories: 150,
+                proteines: 5,
+                glucides: 25,
+                lipides: 3,
+                image: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=400"
+            },
+            {
+                id: 7,
+                nom: "Omelette aux champignons",
+                calories: 280,
+                proteines: 22,
+                glucides: 8,
+                lipides: 18,
+                image: "https://images.unsplash.com/photo-1528712306091-ed0763094c98?w=400"
+            },
+            {
+                id: 8,
+                nom: "Burger maison",
+                calories: 620,
+                proteines: 35,
+                glucides: 55,
+                lipides: 28,
+                image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400"
+            },
+            {
+                id: 9,
+                nom: "Pizza margherita",
+                calories: 580,
+                proteines: 22,
+                glucides: 70,
+                lipides: 22,
+                image: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400"
+            },
+            {
+                id: 10,
+                nom: "Risotto aux champignons",
+                calories: 420,
+                proteines: 12,
+                glucides: 58,
+                lipides: 15,
+                image: "https://images.unsplash.com/photo-1476124369491-b79c6c918152?w=400"
+            },
+            {
+                id: 11,
+                nom: "Tacos au bœuf",
+                calories: 490,
+                proteines: 28,
+                glucides: 42,
+                lipides: 24,
+                image: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=400"
+            },
+            {
+                id: 12,
+                nom: "Curry de poulet",
+                calories: 440,
+                proteines: 32,
+                glucides: 38,
+                lipides: 18,
+                image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400"
+            },
+            {
+                id: 13,
+                nom: "Quiche lorraine",
+                calories: 510,
+                proteines: 18,
+                glucides: 35,
+                lipides: 32,
+                image: "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?w=400"
+            },
+            {
+                id: 14,
+                nom: "Salade grecque",
+                calories: 250,
+                proteines: 10,
+                glucides: 18,
+                lipides: 16,
+                image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400"
+            },
+            {
+                id: 15,
+                nom: "Wrap poulet avocat",
+                calories: 420,
+                proteines: 30,
+                glucides: 42,
+                lipides: 16,
+                image: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400"
+            },
+            {
+                id: 16,
+                nom: "Poke bowl saumon",
+                calories: 480,
+                proteines: 35,
+                glucides: 52,
+                lipides: 14,
+                image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400"
+            },
+            {
+                id: 17,
+                nom: "Ratatouille",
+                calories: 180,
+                proteines: 4,
+                glucides: 22,
+                lipides: 8,
+                image: "https://images.unsplash.com/photo-1572453800999-e8d2d1589b7c?w=400"
+            },
+            {
+                id: 18,
+                nom: "Lasagnes bolognaise",
+                calories: 620,
+                proteines: 32,
+                glucides: 58,
+                lipides: 28,
+                image: "https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=400"
+            },
+            {
+                id: 19,
+                nom: "Tartare de saumon",
+                calories: 320,
+                proteines: 28,
+                glucides: 8,
+                lipides: 20,
+                image: "https://images.unsplash.com/photo-1559622214-2c0f59c2a0c0?w=400"
+            },
+            {
+                id: 20,
+                nom: "Crêpes sucrées",
+                calories: 380,
+                proteines: 8,
+                glucides: 55,
+                lipides: 14,
+                image: "https://images.unsplash.com/photo-1519676867240-f03562e64548?w=400"
+            }
+        ];
+
+        // STOCKAGE LOCAL
+        let objetifCalories = parseInt(localStorage.getItem('objetifCalories')) || 2000;
+        let repasAujourdhui = JSON.parse(localStorage.getItem('repasAujourdhui')) || [];
+        let historique = JSON.parse(localStorage.getItem('historique')) || {};
+        let planning = JSON.parse(localStorage.getItem('planning')) || {};
+
+        // INIT
+        function init() {
+            document.getElementById('daily-goal').value = objetifCalories;
+            document.getElementById('calorie-goal').textContent = objetifCalories;
+            
+            verifierNouvelleJournee();
+            afficherRecettes();
+            afficherPlanning();
+            mettreAJourAffichageCalories();
+            afficherHistorique();
+        }
+
+        // VÉRIFIER NOUVELLE JOURNÉE
+        function verifierNouvelleJournee() {
+            const aujourdhui = new Date().toDateString();
+            const derniereDate = localStorage.getItem('derniereDate');
+            
+            if (derniereDate !== aujourdhui) {
+                if (derniereDate && repasAujourdhui.length > 0) {
+                    sauvegarderHistorique(derniereDate);
+                }
+                repasAujourdhui = [];
+                localStorage.setItem('repasAujourdhui', JSON.stringify(repasAujourdhui));
+                localStorage.setItem('derniereDate', aujourdhui);
+            }
+        }
+
+        // SAUVEGARDER HISTORIQUE
+        function sauvegarderHistorique(date) {
+            const totalCalories = repasAujourdhui.reduce((sum, repas) => sum + repas.calories, 0);
+            const totalProteines = repasAujourdhui.reduce((sum, repas) => sum + repas.proteines, 0);
+            const totalGlucides = repasAujourdhui.reduce((sum, repas) => sum + repas.glucides, 0);
+            const totalLipides = repasAujourdhui.reduce((sum, repas) => sum + repas.lipides, 0);
+            
+            historique[date] = {
+                calories: totalCalories,
+                proteines: totalProteines,
+                glucides: totalGlucides,
+                lipides: totalLipides,
+                repas: [...repasAujourdhui]
+            };
+            
+            localStorage.setItem('historique', JSON.stringify(historique));
+        }
+
+        // AJOUTER ALIMENT
+        function ajouterAliment() {
+            const moment = document.getElementById('moment-repas').value;
+            const nom = document.getElementById('nom-aliment').value.trim();
+            const calories = parseInt(document.getElementById('calories-aliment').value) || 0;
+            const proteines = parseInt(document.getElementById('proteines-aliment').value) || 0;
+            const glucides = parseInt(document.getElementById('glucides-aliment').value) || 0;
+            const lipides = parseInt(document.getElementById('lipides-aliment').value) || 0;
+            
+            if (!nom) {
+                alert('Veuillez entrer un nom d\'aliment');
+                return;
+            }
+            
+            const repas = {
+                id: Date.now(),
+                moment,
+                nom,
+                calories,
+                proteines,
+                glucides,
+                lipides,
+                timestamp: new Date().toISOString()
+            };
+            
+            repasAujourdhui.push(repas);
+            localStorage.setItem('repasAujourdhui', JSON.stringify(repasAujourdhui));
+            
+            document.getElementById('nom-aliment').value = '';
+            document.getElementById('calories-aliment').value = '';
+            document.getElementById('proteines-aliment').value = '';
+            document.getElementById('glucides-aliment').value = '';
+            document.getElementById('lipides-aliment').value = '';
+            
+            mettreAJourAffichageCalories();
+        }
+
+        // METTRE À JOUR AFFICHAGE
+        function mettreAJourAffichageCalories() {
+            const totalCalories = repasAujourdhui.reduce((sum, repas) => sum + repas.calories, 0);
+            const totalProteines = repasAujourdhui.reduce((sum, repas) => sum + repas.proteines, 0);
+            const totalGlucides = repasAujourdhui.reduce((sum, repas) => sum + repas.glucides, 0);
+            const totalLipides = repasAujourdhui.reduce((sum, repas) => sum + repas.lipides, 0);
+            
+            document.getElementById('calories-today').textContent = totalCalories;
+            document.getElementById('proteines-today').textContent = totalProteines + 'g';
+            document.getElementById('glucides-today').textContent = totalGlucides + 'g';
+            document.getElementById('lipides-today').textContent = totalLipides + 'g';
+            
+            const pourcentage = Math.min((totalCalories / objetifCalories) * 100, 100);
+            document.getElementById('progress-bar').style.width = pourcentage + '%';
+            document.getElementById('progress-bar').textContent = Math.round(pourcentage) + '%';
+            
+            afficherListeRepas();
+        }
+
+        // AFFICHER LISTE REPAS
+        function afficherListeRepas() {
+            const container = document.getElementById('meals-list');
+            
+            if (repasAujourdhui.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Aucun repas enregistré aujourd\'hui</p>';
+                return;
+            }
+            
+            const repasParMoment = {};
+            repasAujourdhui.forEach(repas => {
+                if (!repasParMoment[repas.moment]) {
+                    repasParMoment[repas.moment] = [];
+                }
+                repasParMoment[repas.moment].push(repas);
+            });
+            
+            let html = '';
+            Object.keys(repasParMoment).forEach(moment => {
+                const repas = repasParMoment[moment];
+                const totalCalories = repas.reduce((sum, r) => sum + r.calories, 0);
+                
+                html += `
+                    <div class="meal-entry">
+                        <div class="meal-entry-header">
+                            <span class="meal-time">${moment}</span>
+                            <span class="meal-calories">${totalCalories} cal</span>
+                        </div>
+                        <div class="meal-items">
+                            ${repas.map(r => `
+                                <div style="display: flex; justify-content: space-between; margin: 5px 0;">
+                                    <span>${r.nom}</span>
+                                    <span>
+                                        ${r.calories} cal | P:${r.proteines}g G:${r.glucides}g L:${r.lipides}g
+                                        <button class="delete-btn" onclick="supprimerRepas(${r.id})">×</button>
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // SUPPRIMER REPAS
+        function supprimerRepas(id) {
+            repasAujourdhui = repasAujourdhui.filter(r => r.id !== id);
+            localStorage.setItem('repasAujourdhui', JSON.stringify(repasAujourdhui));
+            mettreAJourAffichageCalories();
+        }
+
+        // RESET JOURNÉE
+        function resetJournee() {
+            if (confirm('Voulez-vous vraiment réinitialiser la journée ?')) {
+                repasAujourdhui = [];
+                localStorage.setItem('repasAujourdhui', JSON.stringify(repasAujourdhui));
+                mettreAJourAffichageCalories();
+            }
+        }
+
+        // SAUVEGARDER OBJECTIF
+        function sauvegarderObjectif() {
+            objetifCalories = parseInt(document.getElementById('daily-goal').value);
+            localStorage.setItem('objetifCalories', objetifCalories);
+            document.getElementById('calorie-goal').textContent = objetifCalories;
+            mettreAJourAffichageCalories();
+        }
+
+        // AFFICHER RECETTES
+        function afficherRecettes(filtreRecherche = '') {
+            const container = document.getElementById('recipes-container');
+            const recettesFiltrees = RECETTES_DB.filter(r => 
+                r.nom.toLowerCase().includes(filtreRecherche.toLowerCase())
+            );
+            
+            container.innerHTML = recettesFiltrees.map(recette => `
+                <div class="recipe-card" draggable="true" ondragstart="dragStart(event)" data-recette-id="${recette.id}">
+                    <img src="${recette.image}" alt="${recette.nom}" class="recipe-image" onerror="this.src='https://via.placeholder.com/400x180?text=Image+indisponible'">
+                    <div class="recipe-content">
+                        <div class="recipe-title">${recette.nom}</div>
+                        <div class="recipe-info">
+                            <span class="recipe-calories">🔥 ${recette.calories} cal</span>
+                            <button class="btn" onclick="ajouterRecetteAujourdhui(${recette.id})" 
+                                    style="padding: 5px 12px; font-size: 0.85em;">
+                                ➕ Ajouter
+                            </button>
+                        </div>
+                        <div style="font-size: 0.8em; color: #666; margin-top: 8px;">
+                            P:${recette.proteines}g | G:${recette.glucides}g | L:${recette.lipides}g
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // RECHERCHER RECETTES
+        function rechercherRecettes() {
+            const recherche = document.getElementById('search-recipes').value;
+            afficherRecettes(recherche);
+        }
+
+        // AJOUTER RECETTE AUJOURD'HUI
+        function ajouterRecetteAujourdhui(id) {
+            const recette = RECETTES_DB.find(r => r.id === id);
+            if (!recette) return;
+            
+            const options = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Collation'];
+            const moment = prompt('Quel moment de la journée?\n0: Petit-déjeuner\n1: Déjeuner\n2: Dîner\n3: Collation');
+            
+            if (moment === null) return;
+            
+            const momentTexte = options[parseInt(moment)] || 'Déjeuner';
+            
+            const repas = {
+                id: Date.now(),
+                moment: momentTexte,
+                nom: recette.nom,
+                calories: recette.calories,
+                proteines: recette.proteines,
+                glucides: recette.glucides,
+                lipides: recette.lipides,
+                timestamp: new Date().toISOString()
+            };
+            
+            repasAujourdhui.push(repas);
+            localStorage.setItem('repasAujourdhui', JSON.stringify(repasAujourdhui));
+            mettreAJourAffichageCalories();
+            
+            alert('✅ Recette ajoutée à vos repas !');
+        }
+
+        // PLANNING
+        function afficherPlanning() {
+            const jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+            const moments = ['Petit-déjeuner', 'Déjeuner', 'Dîner'];
+            const container = document.getElementById('planning-container');
+            
+            container.innerHTML = jours.map(jour => `
+                <div class="planning-day">
+                    <div class="day-header">${jour}</div>
+                    ${moments.map(moment => {
+                        const key = `${jour}-${moment}`;
+                        const repas = planning[key];
+                        
+                        return `
+                            <div class="meal-slot" 
+                                 data-jour="${jour}" 
+                                 data-moment="${moment}"
+                                 ondragover="dragOver(event)"
+                                 ondragleave="dragLeave(event)"
+                                 ondrop="drop(event)">
+                                <div class="meal-slot-title">${moment}</div>
+                                ${repas ? `
+                                    <div class="planned-meal">
+                                        ${repas.nom}<br>
+                                        <small>${repas.calories} cal</small>
+                                        <button class="delete-btn" onclick="supprimerDuPlanning('${key}')">×</button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                    <div style="margin-top: 10px; padding: 10px; background: #f0f0f0; border-radius: 8px; text-align: center; font-weight: bold; color: #667eea;">
+                        Total: ${calculerCaloriesJour(jour)} cal
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // CALCUL CALORIES JOUR
+        function calculerCaloriesJour(jour) {
+            const moments = ['Petit-déjeuner', 'Déjeuner', 'Dîner'];
+            return moments.reduce((total, moment) => {
+                const key = `${jour}-${moment}`;
+                const repas = planning[key];
+                return total + (repas ? repas.calories : 0);
+            }, 0);
+        }
+
+        // DRAG & DROP
+        let recetteDragee = null;
+
+        function dragStart(event) {
+            const id = parseInt(event.currentTarget.dataset.recetteId);
+            recetteDragee = RECETTES_DB.find(r => r.id === id);
+        }
+
+        function dragOver(event) {
+            event.preventDefault();
+            event.currentTarget.classList.add('drag-over');
+        }
+
+        function dragLeave(event) {
+            event.currentTarget.classList.remove('drag-over');
+        }
+
+        function drop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('drag-over');
+            
+            if (!recetteDragee) return;
+            
+            const jour = event.currentTarget.dataset.jour;
+            const moment = event.currentTarget.dataset.moment;
+            const key = `${jour}-${moment}`;
+            
+            planning[key] = {
+                nom: recetteDragee.nom,
+                calories: recetteDragee.calories,
+                proteines: recetteDragee.proteines,
+                glucides: recetteDragee.glucides,
+                lipides: recetteDragee.lipides
+            };
+            
+            localStorage.setItem('planning', JSON.stringify(planning));
+            afficherPlanning();
+        }
+
+        function supprimerDuPlanning(key) {
+            delete planning[key];
+            localStorage.setItem('planning', JSON.stringify(planning));
+            afficherPlanning();
+        }
+
+        function viderPlanning() {
+            if (confirm('Voulez-vous vraiment vider tout le planning ?')) {
+                planning = {};
+                localStorage.setItem('planning', JSON.stringify(planning));
+                afficherPlanning();
+            }
+        }
+
+        // HISTORIQUE
+        function afficherHistorique() {
+            const container = document.getElementById('history-container');
+            const dates = Object.keys(historique).sort().reverse().slice(0, 7);
+            
+            if (dates.length === 0) {
+                container.innerHTML = '<div class="calorie-card"><p style="color: #999; text-align: center; padding: 20px;">Aucun historique disponible</p></div>';
+                return;
+            }
+            
+            container.innerHTML = dates.map(date => {
+                const jour = historique[date];
+                const dateObj = new Date(date);
+                const dateFormatee = dateObj.toLocaleDateString('fr-FR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                
+                return `
+                    <div class="history-day">
+                        <div class="history-date">${dateFormatee}</div>
+                        <div class="calorie-number">${jour.calories} cal</div>
+                        <div class="calorie-label">sur ${objetifCalories} objectif (${Math.round((jour.calories / objetifCalories) * 100)}%)</div>
+                        <div class="macro-stats">
+                            <div class="macro-item">
+                                <div class="macro-value">${jour.proteines}g</div>
+                                <div class="macro-label">Protéines</div>
+                            </div>
+                            <div class="macro-item">
+                                <div class="macro-value">${jour.glucides}g</div>
+                                <div class="macro-label">Glucides</div>
+                            </div>
+                            <div class="macro-item">
+                                <div class="macro-value">${jour.lipides}g</div>
+                                <div class="macro-label">Lipides</div>
+                            </div>
+                        </div>
+                        <details style="margin-top: 15px;">
+                            <summary style="cursor: pointer; color: #667eea; font-weight: bold;">Voir détails</summary>
+                            <div style="margin-top: 10px;">
+                                ${jour.repas.map(r => `
+                                    <div style="padding: 8px; background: #f8f9fa; margin: 5px 0; border-radius: 5px;">
+                                        <strong>${r.moment}:</strong> ${r.nom} - ${r.calories} cal
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </details>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // CHANGER VUE
+        function changerVue(vue) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + vue).classList.add('active');
+            
+            if (vue === 'historique') afficherHistorique();
+        }
+
+        // INIT
+        init();
+    </script>
+</body>
+</html>
